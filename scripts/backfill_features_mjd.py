@@ -1,5 +1,5 @@
 # Claude wrote this for the round-1 prod switch (2026-12-03)
-# H Review - this is a one off script to backfill the midpointmjd in the features.db
+# H Review DONE - this is a one off script to backfill the midpointmjd in the features.db
 
 import argparse
 import json
