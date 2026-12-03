@@ -5,11 +5,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from lvra.utils.alert_rows import json_to_feature_rows
+from lvra.utils.alert_rows import METADATA_COLS, json_to_feature_rows
 
 HERE = Path(__file__).resolve().parent
 FIX = HERE / "fixtures" / "parity"
 TRIMMED = FIX / "20260711_084501_trimmed.json"
+TEMPLATES = HERE / "fixtures" / "20261202_024001.json"
 FEATURE_NAMES = pd.read_csv(HERE.parent / "data" / "lvra_features.csv").feature.tolist()
 LWA_OBJECT = 170587106692825120
 DUP_OBJECT = 170587111930986663
@@ -66,3 +67,21 @@ def test_row_carries_trigger_mjd():
     for e in entries:
         trigger = max(e["alert"]["diaSourcesList"], key=lambda s: s["midpointMjdTai"])
         assert by_source.loc[trigger["diaSourceId"]] == trigger["midpointMjdTai"]
+
+
+# Claude wrote this for issue #104 (2026-12-03)
+def test_row_carries_trigger_template_metadata():
+    rows, _ = json_to_feature_rows(TEMPLATES)
+    entries = json.loads(TEMPLATES.read_text())
+    by_source = rows.set_index("diaSourceId")
+    for e in entries:
+        trigger = max(e["alert"]["diaSourcesList"], key=lambda s: s["midpointMjdTai"])
+        expected = {k.lower(): v for k, v in trigger.items()}
+        for col in METADATA_COLS:
+            e_val, g_val = expected[col], by_source.loc[trigger["diaSourceId"], col]
+            assert (pd.isna(e_val) and pd.isna(g_val)) or e_val == g_val, col
+
+
+def test_pre_template_alerts_give_null_metadata():
+    rows, _ = json_to_feature_rows(TRIMMED)
+    assert rows[METADATA_COLS].isna().all().all()

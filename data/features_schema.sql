@@ -158,7 +158,15 @@ CREATE TABLE IF NOT EXISTS features (
     traillengtherr REAL,
     trailndata INTEGER,
     trailra REAL,
-    midpointmjdtai REAL
+    midpointmjdtai REAL,
+    exposuretime REAL,
+    pixelflags_spike INTEGER,
+    templateinstrument TEXT,
+    templateversion INTEGER,
+    mixedinstruments INTEGER,
+    templatemjdmin REAL,
+    templatemjdmean REAL,
+    templatemjdmax REAL
 );
 
 CREATE INDEX IF NOT EXISTS idx_features_diaObjectId ON features (diaObjectId);

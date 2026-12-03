@@ -37,7 +37,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from lvra.utils.alert_rows import FEATURE_NAMES
+from lvra.utils.alert_rows import FEATURE_NAMES, METADATA_COLS
 from lvra.utils.exceptions import LVRAValueError
 
 
@@ -140,7 +140,7 @@ def insert_features(con, rows_df: pd.DataFrame, stem: str) -> int:
     """
 
     # FEATURE_NAMES imported. It is created from the lvra_features.csv in /data
-    cols = ["diaSourceId", "diaObjectId", "stem"] + FEATURE_NAMES + ["midpointmjdtai"]
+    cols = ["diaSourceId", "diaObjectId", "stem"] + FEATURE_NAMES + ["midpointmjdtai"] + METADATA_COLS
     return _insert_or_ignore(con, "features", rows_df.assign(stem=stem), cols)
 
 
