@@ -38,10 +38,15 @@ def check_parity(config: dict, features_db: Path, expected: pd.DataFrame) -> pd.
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("lvra_config", type=Path)
-    parser.add_argument("features_db", type=Path)
-    parser.add_argument("expected_csv", type=Path)
+    parser = argparse.ArgumentParser(
+        description="Score the sources in expected_csv with every model in lvra_config and compare the "
+                    "extragal scores to the expected ones. Opens features_db read-only. "
+                    "Exit 0 if every |expected - got| < 1e-12, otherwise 1.")
+    parser.add_argument("lvra_config", type=Path,
+                        help="lvra config YAML whose MODELS paths are checked, e.g. data/lvra_config.yaml")
+    parser.add_argument("features_db", type=Path, help="features.db holding the sources' feature rows")
+    parser.add_argument("expected_csv", type=Path,
+                        help="CSV with columns diaSourceId, role (champion|challenger|retired), extragal")
     args = parser.parse_args()
 
     check_pckg_versions()
