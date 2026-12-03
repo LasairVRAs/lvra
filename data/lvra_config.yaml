@@ -3,7 +3,11 @@ EXPLANATION: LVRA
 URL: https://lasairvras.github.io/lvra-doc/
 MODELS:
   champion:
+    PATH: /home/lasair/data/lvra/models/lvra_0p2.joblib
+    VERSION: "0.2"
+  challenger:
+    PATH: /home/lasair/data/lvra/models/lvra_0p2_random.joblib
+    VERSION: "0.2-random"
+  retired:
     PATH: /home/lasair/data/lvra/models/lvra_0p1.joblib
     VERSION: "0.1"
-  challenger: null
-  retired: null

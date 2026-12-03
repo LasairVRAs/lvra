@@ -1,7 +1,11 @@
-# Claude wrote this for LVRA v2 (2026-10-21)
-# H: that seems excessive but whatever
+"""
+Claude wrote this for LVRA v2 (2026-10-21)
+H: that seems excessive but whatever
+"""
+
 import sqlite3
 from pathlib import Path
+from test.helpers import FEATURES_SCHEMA_PATH, initialise_features_db
 
 import pytest
 
@@ -64,3 +68,19 @@ def test_second_run_fails_and_keeps_progress(old_db):
         migrate(old_db)
     old_db.rollback()
     assert old_db.execute("SELECT lvra FROM feature_making").fetchall() == [(1,)]
+
+
+
+MJD_MIGRATION = REPO_ROOT / "data" / "migrations" / "2026-12-03_add_features_mjd.sql"
+
+
+def test_features_mjd_migration_matches_fresh_schema(tmp_path):
+    fresh = sqlite3.connect(initialise_features_db(tmp_path / "fresh.db"))
+    old = sqlite3.connect(tmp_path / "old.db")
+    old.executescript(FEATURES_SCHEMA_PATH.read_text().replace(",\n    midpointmjdtai REAL", ""))
+    old.execute("INSERT INTO features (diaSourceId, diaObjectId, stem) VALUES (1, 2, 's')")
+    old.commit()
+    assert "midpointmjdtai" not in columns(old, "features")
+    old.executescript(MJD_MIGRATION.read_text())
+    assert columns(old, "features") == columns(fresh, "features")
+    assert old.execute("SELECT midpointmjdtai FROM features").fetchall() == [(None,)]

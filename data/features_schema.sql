@@ -157,7 +157,8 @@ CREATE TABLE IF NOT EXISTS features (
     traillength REAL,
     traillengtherr REAL,
     trailndata INTEGER,
-    trailra REAL
+    trailra REAL,
+    midpointmjdtai REAL
 );
 
 CREATE INDEX IF NOT EXISTS idx_features_diaObjectId ON features (diaObjectId);
