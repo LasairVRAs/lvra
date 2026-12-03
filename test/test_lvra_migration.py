@@ -1,7 +1,11 @@
-# Claude wrote this for LVRA v2 (2026-10-21)
-# H: that seems excessive but whatever
+"""
+Claude wrote this for LVRA v2 (2026-10-21)
+H: that seems excessive but whatever
+"""
+
 import sqlite3
 from pathlib import Path
+from test.helpers import FEATURES_SCHEMA_PATH, initialise_features_db
 
 import pytest
 
@@ -66,8 +70,6 @@ def test_second_run_fails_and_keeps_progress(old_db):
     assert old_db.execute("SELECT lvra FROM feature_making").fetchall() == [(1,)]
 
 
-# Claude wrote this for the round-1 prod switch (2026-12-03)
-from test.helpers import FEATURES_SCHEMA_PATH, initialise_features_db
 
 MJD_MIGRATION = REPO_ROOT / "data" / "migrations" / "2026-12-03_add_features_mjd.sql"
 
