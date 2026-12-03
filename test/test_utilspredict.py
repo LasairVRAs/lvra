@@ -678,3 +678,10 @@ def test_scores_equal_after_features_db_roundtrip(tmp_path, parity_rows, tiny_hg
     via_db = via_db.sort_values("diaSourceId").reset_index(drop=True)
     assert (direct.diaSourceId == via_db.diaSourceId).all()
     assert np.allclose(direct[CLASSES], via_db[CLASSES], rtol=0, atol=1e-12)
+
+
+# Claude wrote this for the round-1 prod switch (2026-12-03)
+def test_extra_mjd_column_does_not_change_scores(parity_rows, tiny_hgb):
+    plain, _ = predict.predict_multiclass(parity_rows.drop(columns="midpointmjdtai", errors="ignore"), tiny_hgb, Mock())
+    with_mjd, _ = predict.predict_multiclass(parity_rows.assign(midpointmjdtai=60000.0), tiny_hgb, Mock())
+    pd.testing.assert_frame_equal(plain, with_mjd)

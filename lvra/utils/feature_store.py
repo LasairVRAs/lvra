@@ -140,7 +140,7 @@ def insert_features(con, rows_df: pd.DataFrame, stem: str) -> int:
     """
 
     # FEATURE_NAMES imported. It is created from the lvra_features.csv in /data
-    cols = ["diaSourceId", "diaObjectId", "stem"] + FEATURE_NAMES
+    cols = ["diaSourceId", "diaObjectId", "stem"] + FEATURE_NAMES + ["midpointmjdtai"]
     return _insert_or_ignore(con, "features", rows_df.assign(stem=stem), cols)
 
 

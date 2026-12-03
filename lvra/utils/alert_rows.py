@@ -106,4 +106,5 @@ def json_to_feature_rows(path: Path) -> tuple[pd.DataFrame, list[int]]:
             continue
         rows.append(entry_to_row(entry))
 
-    return pd.DataFrame(rows, columns=["diaObjectId", "diaSourceId"] + FEATURE_NAMES), no_alert
+    df = pd.DataFrame(rows)
+    return df.reindex(columns=["diaObjectId", "diaSourceId", "midpointmjdtai"] + FEATURE_NAMES), no_alert

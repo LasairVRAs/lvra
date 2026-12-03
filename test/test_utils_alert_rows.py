@@ -56,3 +56,13 @@ def test_trigger_is_latest_mjd_not_last_list_item(tmp_path):
 def test_all_feature_columns_present():
     rows, _ = json_to_feature_rows(TRIMMED)
     assert set(FEATURE_NAMES) <= set(rows.columns)
+
+
+# Claude wrote this for the round-1 prod switch (2026-12-03)
+def test_row_carries_trigger_mjd():
+    rows, _ = json_to_feature_rows(TRIMMED)
+    entries = [e for e in json.loads(TRIMMED.read_text()) if e.get("alert")]
+    by_source = rows.set_index("diaSourceId").midpointmjdtai
+    for e in entries:
+        trigger = max(e["alert"]["diaSourcesList"], key=lambda s: s["midpointMjdTai"])
+        assert by_source.loc[trigger["diaSourceId"]] == trigger["midpointMjdTai"]

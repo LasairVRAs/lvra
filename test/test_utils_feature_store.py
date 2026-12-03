@@ -71,7 +71,15 @@ def test_read_features_filters_on_stem(con, rows):
 
 
 def test_schema_columns_match_feature_list(con):
-    assert table_columns(con, "features")[4:] == pd.read_csv(LVRA_FEATURES).feature.tolist()
+    cols = table_columns(con, "features")
+    assert cols[4:-1] == pd.read_csv(LVRA_FEATURES).feature.tolist()
+    assert cols[-1] == "midpointmjdtai"
+
+
+# Claude wrote this for the round-1 prod switch (2026-12-03)
+def test_insert_features_writes_mjd(con, rows):
+    insert_features(con, rows, STEM)
+    assert con.execute("SELECT COUNT(*) FROM features WHERE midpointmjdtai IS NULL").fetchone()[0] == 0
 
 
 def test_scores_rerun_does_not_duplicate(con, rows):
