@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from lvra.utils.alert_rows import json_to_feature_rows
+from lvra.utils.alert_rows import METADATA_COLS, json_to_feature_rows
 from lvra.utils.exceptions import LVRAValueError
 from lvra.utils.feature_store import connect, insert_features, insert_scores, read_features
 from test.helpers import initialise_features_db
@@ -15,6 +15,7 @@ HERE = Path(__file__).resolve().parent
 TRIMMED = HERE / "fixtures" / "parity" / "20260711_084501_trimmed.json"
 LVRA_FEATURES = HERE.parent / "data" / "lvra_features.csv"
 STEM = "20260711_084501"
+TEMPLATES = HERE / "fixtures" / "20261202_024001.json"
 
 
 @pytest.fixture
@@ -72,8 +73,9 @@ def test_read_features_filters_on_stem(con, rows):
 
 def test_schema_columns_match_feature_list(con):
     cols = table_columns(con, "features")
-    assert cols[4:-1] == pd.read_csv(LVRA_FEATURES).feature.tolist()
-    assert cols[-1] == "midpointmjdtai"
+    features = pd.read_csv(LVRA_FEATURES).feature.tolist()
+    assert cols[4:4 + len(features)] == features
+    assert cols[4 + len(features):] == ["midpointmjdtai"] + METADATA_COLS
 
 
 # Claude wrote this for the round-1 prod switch (2026-12-03)
@@ -106,3 +108,11 @@ def test_invalid_role_rejected(con, rows):
     insert_features(con, rows, STEM)
     with pytest.raises(LVRAValueError):
         insert_scores(con, scores_for(rows), STEM, "retiree", "v1")
+
+
+# Claude wrote this for issue #104 (2026-12-03)
+def test_insert_features_writes_template_metadata(con):
+    insert_features(con, json_to_feature_rows(TEMPLATES)[0], "20261202_024001")
+    got = con.execute("SELECT DISTINCT templateinstrument, templateversion, mixedinstruments FROM features").fetchall()
+    assert got == [("LSSTCam", 0, 0)]
+    assert con.execute("SELECT COUNT(*) FROM features WHERE exposuretime IS NULL").fetchone()[0] == 0

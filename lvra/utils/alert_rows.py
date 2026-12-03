@@ -17,6 +17,18 @@ from lvra.utils.lc_features import lc_features
 
 FEATURE_NAMES = pd.read_csv(Path(__file__).resolve().parents[2] / "data" / "lvra_features.csv").feature.tolist()
 
+# New fields added by rubin schema v11.2
+METADATA_COLS = [
+    "exposuretime",
+    "pixelflags_spike",
+    "templateinstrument",
+    "templateversion",
+    "mixedinstruments",
+    "templatemjdmin",
+    "templatemjdmean",
+    "templatemjdmax",
+]
+
 # Mapping of the field names form what we get in the filter to how I called them in the
 # training data frames. Matters because I trained with named columns
 FILTER_TO_TRAINING = {
@@ -107,4 +119,4 @@ def json_to_feature_rows(path: Path) -> tuple[pd.DataFrame, list[int]]:
         rows.append(entry_to_row(entry))
 
     df = pd.DataFrame(rows)
-    return df.reindex(columns=["diaObjectId", "diaSourceId", "midpointmjdtai"] + FEATURE_NAMES), no_alert
+    return df.reindex(columns=["diaObjectId", "diaSourceId", "midpointmjdtai"] + FEATURE_NAMES + METADATA_COLS), no_alert

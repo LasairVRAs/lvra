@@ -3,6 +3,7 @@ Claude wrote this for LVRA v2 (2026-10-21)
 H: that seems excessive but whatever
 """
 
+import re
 import sqlite3
 from pathlib import Path
 from test.helpers import FEATURES_SCHEMA_PATH, initialise_features_db
@@ -72,15 +73,40 @@ def test_second_run_fails_and_keeps_progress(old_db):
 
 
 MJD_MIGRATION = REPO_ROOT / "data" / "migrations" / "2026-12-03_add_features_mjd.sql"
+# Claude wrote this for issue #104 (2026-12-03)
+TEMPLATE_MIGRATION = REPO_ROOT / "data" / "migrations" / "2026-12-03_add_template_columns.sql"
+TEMPLATE_COLS = ("exposuretime", "pixelflags_spike", "templateinstrument", "templateversion",
+                 "mixedinstruments", "templatemjdmin", "templatemjdmean", "templatemjdmax")
+
+
+def features_schema_without(*cols):
+    text = FEATURES_SCHEMA_PATH.read_text()
+    for c in cols:
+        text = re.sub(rf",\n    {c} \w+", "", text)
+    return text
 
 
 def test_features_mjd_migration_matches_fresh_schema(tmp_path):
     fresh = sqlite3.connect(initialise_features_db(tmp_path / "fresh.db"))
     old = sqlite3.connect(tmp_path / "old.db")
-    old.executescript(FEATURES_SCHEMA_PATH.read_text().replace(",\n    midpointmjdtai REAL", ""))
+    old.executescript(features_schema_without("midpointmjdtai", *TEMPLATE_COLS))
     old.execute("INSERT INTO features (diaSourceId, diaObjectId, stem) VALUES (1, 2, 's')")
     old.commit()
     assert "midpointmjdtai" not in columns(old, "features")
     old.executescript(MJD_MIGRATION.read_text())
+    old.executescript(TEMPLATE_MIGRATION.read_text())
     assert columns(old, "features") == columns(fresh, "features")
     assert old.execute("SELECT midpointmjdtai FROM features").fetchall() == [(None,)]
+
+
+# Claude wrote this for issue #104 (2026-12-03)
+def test_template_migration_matches_fresh_schema(tmp_path):
+    fresh = sqlite3.connect(initialise_features_db(tmp_path / "fresh.db"))
+    old = sqlite3.connect(tmp_path / "old.db")
+    old.executescript(features_schema_without(*TEMPLATE_COLS))
+    old.execute("INSERT INTO features (diaSourceId, diaObjectId, stem) VALUES (1, 2, 's')")
+    old.commit()
+    assert not set(TEMPLATE_COLS) & set(columns(old, "features"))
+    old.executescript(TEMPLATE_MIGRATION.read_text())
+    assert columns(old, "features") == columns(fresh, "features")
+    assert old.execute(f"SELECT {', '.join(TEMPLATE_COLS)} FROM features").fetchall() == [(None,) * 8]
